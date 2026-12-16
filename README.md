@@ -18,9 +18,9 @@ CueSheet 是一個命令列工具，列出同一台電腦上三個 AI 程式代�
 |---|---|
 | Claude Code | 5 小時、每週；方案有分模型週額度時也會列出 |
 | Codex CLI | `codex` 這組的 5 小時與每週，以及免費「額度全重置」點數的數量 |
-| Antigravity `agy` | Gemini 組、Claude／GPT 組各自的 5 小時與每週，以及 Pro 方案中 Gemini 4 Argon 的獨立週額度 |
+| Antigravity `agy` | Gemini 組、Claude／GPT 組各自的 5 小時與每週 |
 
-`agents.json` 把每個代理對應到一個或多個時間窗。CueSheet 取其中剩最少的值，並標出是哪個時間窗。例如 Gemini 4 Argon 同時受 Gemini 組和它自己的週額度限制。
+`agents.json` 把每個代理對應到一個或多個時間窗。CueSheet 取其中剩最少的值，並標出是哪個時間窗。例如 Neon、Hydrogen、Carbon 都看 Gemini 組的 5 小時與每週，取剩較少的那個。
 
 ## 需求
 
@@ -54,9 +54,9 @@ cd cuesheet
   狀態    代理                      剩餘  卡在                          重置
   [正常]  Claude Code（主控）       61%   每週（全部模型）              11/11 04:00（4 天 6 小時後）
   [偏低]  Luna（Codex gpt-6-luna）  11%   codex 每週                    11/09 23:18（3 天 1 小時後）
-  [正常]  Gemini 4 Argon（agy）     28%   Argon 專屬 每週               11/09 22:43（3 天 1 小時後）
-  [正常]  Gemini 3.8 Flash（agy）   95%   Gemini 組（Flash＋Pro） 每週  11/09 21:25（2 天 23 小時後）
-  [用完]  agy 內的 Claude／GPT-OSS  0%    Claude／GPT 組 每週           11/09 22:43（3 天 1 小時後）
+  [正常]  Gemini 4 Neon（agy）      85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
+  [正常]  Gemini 4 Hydrogen（agy）  85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
+  [用完]  agy 內的 Claude           0%    Claude／GPT 組 每週           11/09 22:43（3 天 1 小時後）
 ```
 
 ### 結束碼
@@ -121,7 +121,7 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 "daily-notes": {
   "workdir": "C:\\path\\to\\project",
   "prompt": "讀 notes 裡今天修改過的 .md 檔，整理成摘要，寫到 summaries/YYYY-MM-DD.md。",
-  "order": ["claude", "sol", "argon"],    // 上場順序；不寫就用預設
+  "order": ["claude", "sol", "neon"],     // 上場順序；不寫就用預設
   "min_remaining_percent": 20,            // 低於這個比例的代理排到後面
   "timeout_minutes": 30,
   "handover_on": "quota",                 // quota：只有額度用完才換人；any_failure：任何失敗都換人
@@ -168,11 +168,21 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 
 三家的額度互不相干，所以一家用完，另外兩家還能接手。
 
-第三棒 2026-11-19 起是 Neon medium：AA 54.9（L2），每題成本 $1.90，和 Hydrogen、Flash 共用 Gemini 組額度，沒有自己的額度。Neon 剛推出，目前只有 AA 有分數。在這之前，2026-11-18 從 Argon medium（AA 47.6）換成 Hydrogen high：AA 50.8、Arena Agent 14.9%（Argon high 只有 10.0%）、CursorBench 54.3%（Argon medium 52.8%），每題成本 $1.87，不到 Argon medium（$4.31）的一半。Hydrogen 只扣 Gemini 組額度，不扣 Argon 專屬週額度，但會和 Flash 搶同一組。Hydrogen 要用 high，medium 只有 41.2。
+第三棒 2026-11-19 起是 Neon medium：AA 54.9（L2），每題成本 $1.90，和 Hydrogen、Carbon 共用 Gemini 組額度，沒有自己的額度。Neon 剛推出，目前只有 AA 有分數。在這之前，2026-11-18 從 Argon medium（AA 47.6）換成 Hydrogen high：AA 50.8、Arena Agent 14.9%（Argon high 只有 10.0%）、CursorBench 54.3%（Argon medium 52.8%），每題成本 $1.87，不到 Argon medium（$4.31）的一半。Hydrogen 只扣 Gemini 組額度。Hydrogen 要用 high，medium 只有 41.2。
 
-`runners.json` 另外有 `hydrogen`（agy `gemini-4-hydrogen-high`）、`argon`（agy `gemini-4-argon-medium`）、`luna`（Codex `gpt-6-luna`）、`flash`（agy `gemini-3.8-flash-medium`）和 `carbon`（agy `gemini-4-carbon-medium`），都不在預設順序裡：Luna 和 Sol 共用 Codex 的額度，Flash 的能力替代不了其他三個。需要的話，在任務的 `order` 裡自己加，或讓依難度自動挑模型時列入候選。
+`runners.json` 另外有這些選手，都不在預設順序裡，給依難度自動挑模型用，或在任務的 `order` 裡自己加。分數是 Artificial Analysis（AA）2026-12-16 版：
 
-`carbon` 標成選用（`"optional": true`），因為不是每個帳號都有 Gemini 4 Carbon。帳號沒有時，`cue models` 顯示「帳號沒有（選用）」，不會提醒也不會建議替換，依難度自動挑時也會排除。帳號有的話，它的 AA 指數 58.3（L1），難的任務會優先派給它。Carbon 的額度目前先看 Gemini 組；如果它有自己的額度，`cue` 的「需要注意」會提示有沒人在看的額度，請在 `agents.json` 加一個代理。
+| 選手 | 模型與強度 | AA | 每題成本 | 用途 |
+|---|---|---|---|---|
+| `neon-high` | agy `gemini-4-neon-high` | 60 | $3.74 | 難的任務最先上 |
+| `sol-xhigh` | Codex `gpt-6.2-sol` xhigh | 56 | $0.65 | 難的任務；和 Sol 共用 Codex 額度 |
+| `hydrogen` | agy `gemini-4-hydrogen-low` | 27 | $0.37 | 簡單任務，agy 裡最省 |
+| `luna` | Codex `gpt-6-luna` | 18 | $0.05 | 簡單任務；和 Sol 共用 Codex 額度 |
+| `carbon` | agy `gemini-4-carbon-medium` | 58 | $6.59 | 選用；帳號有才會挑 |
+
+Hydrogen 從 high 改成 low：high（51、$1.87）和 xhigh（54、$3.16）都不如 Neon medium（55、$1.90），只有 low 在省額度上有用。Carbon 在同樣強度下，AA、Arena Agent、Epoch ECI、CursorBench 四個榜都輸 Neon，價格又比較高，所以排在 Neon high 後面。agy 1.5.31（2026-12）起拿掉了 Argon 和 Gemini 3.8 Flash，這兩個選手也已移除。
+
+`carbon` 標成選用（`"optional": true`），因為不是每個帳號都有 Gemini 4 Carbon。帳號沒有時，`cue models` 顯示「帳號沒有（選用）」，不會提醒也不會建議替換，依難度自動挑時也會排除。帳號有的話，難的任務排在 Neon high 之後。Carbon 扣的是 Gemini 組額度，`agents.json` 裡有它自己的 `carbon` 代理。
 
 接力時如果模型不存在（改名或下架），三家都會回特定的錯誤訊息。`cue relay` 認得這些訊息，會把這一棒記成「模型不存在」並換下一位，同時提醒你執行 `cue models`。
 
@@ -183,7 +193,7 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 | 內容 | 怎麼來的 |
 |---|---|
 | 三家的額度與重置時間 | 每次查詢時向 CLI 呼叫取得，新模型的獨立額度會自動出現 |
-| Gemini 各組包含哪些模型 | 從 `agy` 的回應即時讀出（例如「Gemini 組（Hydrogen、Flash）」） |
+| Gemini 各組包含哪些模型 | 從 `agy` 的回應即時讀出（例如「Gemini 組（Neon、Carbon、Hydrogen）」） |
 | 三家目前提供的模型清單 | `cue models` 即時呼叫：Claude Code 的 `initialize`、Codex 的 `model/list`、`agy models` |
 | 接力用哪個模型、哪個推理強度 | `runners.json`，由你決定 |
 | 哪個代理看哪幾個額度 | `agents.json`，由你決定 |
@@ -259,7 +269,7 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 ```powershell
 .\cue.ps1 rank opus                    # Opus（沒寫強度時用接力設定的強度，否則 medium）
 .\cue.ps1 rank opus --effort high
-.\cue.ps1 rank gemini-4-argon-medium    # agy 的模型 id 本身帶強度
+.\cue.ps1 rank gemini-4-neon-medium     # agy 的模型 id 本身帶強度
 .\cue.ps1 rank hydrogen --all           # 也列出你訂閱裡沒有的模型
 .\cue.ps1 rank opus --margin 5          # 比基準低 5 分以內都算相近（預設 3）
 .\cue.ps1 rank opus --limit 40          # 每個榜最多列 40 個（預設 15）
@@ -355,7 +365,7 @@ Codex app server 另有一個 `account/rateLimitResetCredit/consume` 方法，�
 
 ## 設定
 
-`agents.json` 設定代理和時間窗的對應，以及偏低、用完的門檻。內建的代理是 `claude`、`sol`、`luna`、`neon`、`hydrogen`、`argon`、`flash`、`agy-3p`。列在 `buckets` 的時間窗必須存在；列在 `optional_buckets` 的時間窗有出現才計算。
+`agents.json` 設定代理和時間窗的對應，以及偏低、用完的門檻。內建的代理是 `claude`、`sol`、`luna`、`neon`、`hydrogen`、`carbon`、`agy-3p`。列在 `buckets` 的時間窗必須存在；列在 `optional_buckets` 的時間窗有出現才計算。
 
 `runners.json` 設定接力用的模型與預設順序，格式見上方「換模型」一節。
 

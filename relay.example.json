@@ -13,7 +13,7 @@
       "description": "每週掃一次資料夾，列出超過 30 天沒動的檔案",
       "workdir": "C:\\path\\to\\your\\project",
       "prompt_file": "prompts/weekly-check.md",
-      "order": ["sol", "claude", "argon"],
+      "order": ["sol", "claude", "neon"],
       "success_file": "reports/stale-files.md"
     },
     "weekly-research": {

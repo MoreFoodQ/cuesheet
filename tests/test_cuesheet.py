@@ -107,8 +107,10 @@ class AgentsTest(unittest.TestCase):
         self.assertEqual(a["claude"]["level"], "ok")
         self.assertEqual(a["luna"]["level"], "low")
         self.assertEqual(a["luna"]["limiting_bucket"], "codex.weekly")
-        self.assertEqual(a["argon"]["limiting_bucket"], "gemini-argon-wtu-weekly")
-        self.assertEqual(a["flash"]["limiting_bucket"], "gemini-weekly")
+        self.assertEqual(a["neon"]["limiting_bucket"], "gemini-weekly")
+        self.assertEqual(a["carbon"]["limiting_bucket"], "gemini-weekly")
+        self.assertNotIn("argon", a)  # agy 1.5.31 起沒有 Argon、Flash
+        self.assertNotIn("flash", a)
         self.assertEqual(a["agy-3p"]["level"], "exhausted")
 
     def test_optional_bucket_missing_is_silent(self):
@@ -117,8 +119,8 @@ class AgentsTest(unittest.TestCase):
     def test_unavailable_provider_is_unknown(self):
         self.providers["gemini"] = gemini.parse({"num_turns": 1})
         a = self.agents()
-        self.assertEqual(a["flash"]["level"], "unknown")
-        self.assertIsNone(a["flash"]["remaining_percent"])
+        self.assertEqual(a["neon"]["level"], "unknown")
+        self.assertIsNone(a["neon"]["remaining_percent"])
 
     def test_render(self):
         report = {"generated_at": "2026-11-06T13:00:00+00:00", "providers": self.providers,

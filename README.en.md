@@ -18,9 +18,9 @@ CueSheet is a command-line tool that reports the remaining usage quota of three 
 |---|---|
 | Claude Code | 5-hour and weekly, plus per-model weekly limits when the plan has them |
 | Codex CLI | 5-hour and weekly for the `codex` limit, and the number of free reset credits |
-| Antigravity `agy` | 5-hour and weekly for the Gemini group and for the Claude/GPT group, and the separate weekly Gemini 4 Argon quota on Pro plans |
+| Antigravity `agy` | 5-hour and weekly for the Gemini group and for the Claude/GPT group |
 
-Each agent in `agents.json` maps to one or more of these windows. CueSheet reports the lowest remaining value among them and names the window that sets it. Gemini 4 Argon, for example, is limited both by the Gemini group and by its own weekly quota.
+Each agent in `agents.json` maps to one or more of these windows. CueSheet reports the lowest remaining value among them and names the window that sets it. Neon, Hydrogen, and Carbon, for example, all follow the Gemini group's 5-hour and weekly windows, and the lower one counts.
 
 ## Requirements
 
@@ -54,9 +54,9 @@ Example output (the table is in Traditional Chinese):
   狀態    代理                      剩餘  卡在                          重置
   [正常]  Claude Code（主控）       61%   每週（全部模型）              11/11 04:00（4 天 6 小時後）
   [偏低]  Luna（Codex gpt-6-luna）  11%   codex 每週                    11/09 23:18（3 天 1 小時後）
-  [正常]  Gemini 4 Argon（agy）     28%   Argon 專屬 每週               11/09 22:43（3 天 1 小時後）
-  [正常]  Gemini 3.8 Flash（agy）   95%   Gemini 組（Flash＋Pro） 每週  11/09 21:25（2 天 23 小時後）
-  [用完]  agy 內的 Claude／GPT-OSS  0%    Claude／GPT 組 每週           11/09 22:43（3 天 1 小時後）
+  [正常]  Gemini 4 Neon（agy）      85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
+  [正常]  Gemini 4 Hydrogen（agy）  85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
+  [用完]  agy 內的 Claude           0%    Claude／GPT 組 每週           11/09 22:43（3 天 1 小時後）
 ```
 
 ### Exit codes
@@ -121,7 +121,7 @@ A task looks like this:
 "daily-notes": {
   "workdir": "C:\\path\\to\\project",
   "prompt": "Summarize the .md files in notes changed today into summaries/YYYY-MM-DD.md.",
-  "order": ["claude", "sol", "argon"],    // who goes first; omit to use the default
+  "order": ["claude", "sol", "neon"],     // who goes first; omit to use the default
   "min_remaining_percent": 20,            // agents below this move to the back
   "timeout_minutes": 30,
   "handover_on": "quota",                 // quota: hand over only when quota runs out; any_failure: on any failure
@@ -168,11 +168,21 @@ The models the relay uses are listed in `runners.json` in the repository. The de
 
 The three draw on separate quotas, so when one runs out the other two can still take over.
 
-Since 2026-11-19 the third slot is Neon medium: AA 54.9 (L2) at $1.90 per task. It shares the Gemini group quota with Hydrogen and Flash and has no quota of its own. Neon is new, and so far only AA scores it. Before that, on 2026-11-18, Argon medium (AA 47.6) was replaced by Hydrogen high: AA 50.8, Arena Agent 14.9% (Argon high: 10.0%), CursorBench 54.3% (Argon medium: 52.8%), at $1.87 per task, less than half of Argon medium ($4.31). Hydrogen draws only on the Gemini group quota, not Argon's own weekly quota, but it shares that group with Flash. Use Hydrogen at high; at medium it scores 41.2.
+Since 2026-11-19 the third slot is Neon medium: AA 54.9 (L2) at $1.90 per task. It shares the Gemini group quota with Hydrogen and Carbon and has no quota of its own. Neon is new, and so far only AA scores it. Before that, on 2026-11-18, Argon medium (AA 47.6) was replaced by Hydrogen high: AA 50.8, Arena Agent 14.9% (Argon high: 10.0%), CursorBench 54.3% (Argon medium: 52.8%), at $1.87 per task, less than half of Argon medium ($4.31). Hydrogen draws only on the Gemini group quota. Use Hydrogen at high; at medium it scores 41.2.
 
-`runners.json` also defines `hydrogen` (agy `gemini-4-hydrogen-high`), `argon` (agy `gemini-4-argon-medium`), `luna` (Codex `gpt-6-luna`), `flash` (agy `gemini-3.8-flash-medium`), and `carbon` (agy `gemini-4-carbon-medium`), which are not in the default order: Luna shares the Codex quota with Sol, and Flash cannot do the work of the other three. Add them to a task's `order`, or let difficulty-based picking consider them.
+`runners.json` also defines these runners. None is in the default order; difficulty-based picking uses them, or you can add them to a task's `order`. Scores are from the Artificial Analysis (AA) index as of 2026-12-16:
 
-`carbon` is marked optional (`"optional": true`) because not every account has Gemini 4 Carbon. Without it, `cue models` shows `帳號沒有（選用）` (not in your account), with no warning or replacement suggestion, and difficulty-based picking leaves it out. With it, its AA index of 58.3 (L1) puts it first for hard tasks. Carbon follows the Gemini group quota for now; if it has a quota of its own, `cue` will list an unwatched quota under "needs attention", and you can add an agent for it in `agents.json`.
+| Runner | Model and effort | AA | Cost per task | Use |
+|---|---|---|---|---|
+| `neon-high` | agy `gemini-4-neon-high` | 60 | $3.74 | first for hard tasks |
+| `sol-xhigh` | Codex `gpt-6.2-sol` xhigh | 56 | $0.65 | hard tasks; shares the Codex quota with Sol |
+| `hydrogen` | agy `gemini-4-hydrogen-low` | 27 | $0.37 | easy tasks; the cheapest agy option |
+| `luna` | Codex `gpt-6-luna` | 18 | $0.05 | easy tasks; shares the Codex quota with Sol |
+| `carbon` | agy `gemini-4-carbon-medium` | 58 | $6.59 | optional; picked only if your account has it |
+
+Hydrogen moved from high to low: at high (51, $1.87) and xhigh (54, $3.16) it scores below Neon medium (55, $1.90), so only low is worth having, for saving quota. At the same effort Carbon trails Neon on AA, Arena Agent, Epoch ECI, and CursorBench and costs more, so it ranks behind Neon high. agy 1.5.31 (December 2026) dropped Argon and Gemini 3.8 Flash, and those runners are gone.
+
+`carbon` is marked optional (`"optional": true`) because not every account has Gemini 4 Carbon. Without it, `cue models` shows `帳號沒有（選用）` (not in your account), with no warning or replacement suggestion, and difficulty-based picking leaves it out. With it, hard tasks try it after Neon high. Carbon draws on the Gemini group quota and has its own `carbon` agent in `agents.json`.
 
 If a model no longer exists (renamed or retired), each CLI returns a specific error. `cue relay` recognizes these errors, records the attempt as "model missing", hands the task to the next agent, and asks you to run `cue models`.
 
@@ -183,7 +193,7 @@ Platforms add, rename, and retire models over time. CueSheet keeps what it reads
 | What | Where it comes from |
 |---|---|
 | Quota and reset times on all three platforms | Queried from each CLI on every run; quotas for new models appear automatically |
-| Which models share each Gemini group | Read live from the `agy` response, for example "Gemini 組（Hydrogen、Flash）" |
+| Which models share each Gemini group | Read live from the `agy` response, for example "Gemini 組（Neon、Carbon、Hydrogen）" |
 | Models each platform offers now | Queried live by `cue models`: Claude Code `initialize`, Codex `model/list`, and `agy models` |
 | Which model and effort the relay uses | `runners.json`, set by you |
 | Which quota windows each agent follows | `agents.json`, set by you |
@@ -259,7 +269,7 @@ Things to keep in mind when writing tasks:
 ```powershell
 .\cue.ps1 rank opus                    # Opus (effort from runners.json, or medium)
 .\cue.ps1 rank opus --effort high
-.\cue.ps1 rank gemini-4-argon-medium    # agy model ids include the effort
+.\cue.ps1 rank gemini-4-neon-medium     # agy model ids include the effort
 .\cue.ps1 rank hydrogen --all           # also list models outside your subscriptions
 .\cue.ps1 rank opus --margin 5          # count models up to 5 points below as close (default 3)
 .\cue.ps1 rank opus --limit 40          # show up to 40 models per leaderboard (default 15)
@@ -355,7 +365,7 @@ Last tested with Claude Code 2.1.311, codex-cli 0.170.0, and agy 1.5.11 on 2026-
 
 ## Configuration
 
-`agents.json` maps agents to quota windows and sets the low and exhausted thresholds. The included agents are `claude`, `sol`, `luna`, `neon`, `hydrogen`, `argon`, `flash`, and `agy-3p`. Windows listed under `buckets` must exist in the provider's output; windows under `optional_buckets` count only when present.
+`agents.json` maps agents to quota windows and sets the low and exhausted thresholds. The included agents are `claude`, `sol`, `luna`, `neon`, `hydrogen`, `carbon`, and `agy-3p`. Windows listed under `buckets` must exist in the provider's output; windows under `optional_buckets` count only when present.
 
 `runners.json` sets the relay models and the default order; see "Changing models" above.
 

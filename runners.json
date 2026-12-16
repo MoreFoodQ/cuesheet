@@ -17,41 +17,43 @@
       "effort": "medium",
       "family": "sol"
     },
+    "sol-xhigh": {
+      "platform": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "xhigh",
+      "family": "sol",
+      "quota_agent": "sol"
+    },
     "neon": {
       "platform": "agy",
       "model": "gemini-4-neon-medium",
       "effort": "medium",
       "family": "neon"
     },
+    "neon-high": {
+      "platform": "agy",
+      "model": "gemini-4-neon-high",
+      "effort": "high",
+      "family": "neon",
+      "quota_agent": "neon"
+    },
     "hydrogen": {
       "platform": "agy",
-      "model": "gemini-4-hydrogen-high",
-      "effort": "high",
+      "model": "gemini-4-hydrogen-low",
+      "effort": "low",
       "family": "hydrogen"
-    },
-    "argon": {
-      "platform": "agy",
-      "model": "gemini-4-argon-medium",
-      "effort": "medium",
-      "family": "argon"
     },
     "luna": {
       "platform": "codex",
       "model": "gpt-6-luna",
       "family": "luna"
     },
-    "flash": {
-      "platform": "agy",
-      "model": "gemini-3.8-flash-medium",
-      "family": "flash"
-    },
     "carbon": {
       "platform": "agy",
       "model": "gemini-4-carbon-medium",
       "effort": "medium",
       "family": "carbon",
-      "optional": true,
-      "quota_agent": "hydrogen"
+      "optional": true
     }
   }
 }

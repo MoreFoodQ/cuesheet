@@ -2,6 +2,23 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-17
+
+### Removed
+
+- The `argon` and `flash` agents and runners. agy 1.5.31 no longer offers Gemini 4 Argon or Gemini 3.8 Flash, and the separate Argon weekly quota is gone. The relay example now uses `neon` in their place.
+
+### Added
+
+- `neon-high` (agy `gemini-4-neon-high`, AA 60) and `sol-xhigh` (Codex `gpt-6.2-sol` xhigh, AA 56) runners, so hard tasks start with the highest-scoring models.
+
+### Changed
+
+- The `hydrogen` runner uses low effort (AA 27, $0.37 per task). At high (51, $1.87) it scored below Neon medium (55, $1.90) at the same cost, so easy tasks were paying more for less.
+- Gemini 4 Carbon has its own `carbon` agent on the Gemini group quota; the `carbon` runner no longer borrows Hydrogen's. It stays optional. At the same effort it trails Neon on AA, Arena Agent, Epoch ECI, and CursorBench and costs more, so hard tasks try it after Neon high.
+- The `agy-3p` agent lists only the Claude models that agy still offers.
+- The Claude Code skill's task table follows the 2026-12-16 AA scores, and each fallback uses a different quota: bulk work goes to Neon low (Sol low as fallback), deep checking to Sol xhigh (Neon high), and second opinions to Neon high (Sol xhigh). It now advises against Luna, Carbon, and Hydrogen high, and no longer mentions Flash or Argon.
+
 ## [0.10.1] - 2026-11-20
 
 ### Fixed
