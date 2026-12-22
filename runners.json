@@ -1,15 +1,35 @@
 {
   "default_order": [
     "claude",
-    "sol",
-    "neon"
+    "astra",
+    "neon-high"
   ],
   "runners": {
     "claude": {
       "platform": "claude",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "effort": "medium",
       "family": "opus"
+    },
+    "astra": {
+      "platform": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "family": "astra"
+    },
+    "neon-high": {
+      "platform": "agy",
+      "model": "gemini-4-neon-high",
+      "effort": "high",
+      "family": "neon",
+      "quota_agent": "neon"
+    },
+    "sol-xhigh": {
+      "platform": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "xhigh",
+      "family": "sol",
+      "quota_agent": "sol"
     },
     "sol": {
       "platform": "codex",
@@ -17,10 +37,10 @@
       "effort": "medium",
       "family": "sol"
     },
-    "sol-xhigh": {
+    "sol-low": {
       "platform": "codex",
       "model": "gpt-6.2-sol",
-      "effort": "xhigh",
+      "effort": "low",
       "family": "sol",
       "quota_agent": "sol"
     },
@@ -30,30 +50,11 @@
       "effort": "medium",
       "family": "neon"
     },
-    "neon-high": {
+    "helium": {
       "platform": "agy",
-      "model": "gemini-4-neon-high",
-      "effort": "high",
-      "family": "neon",
-      "quota_agent": "neon"
-    },
-    "hydrogen": {
-      "platform": "agy",
-      "model": "gemini-4-hydrogen-low",
-      "effort": "low",
-      "family": "hydrogen"
-    },
-    "luna": {
-      "platform": "codex",
-      "model": "gpt-6-luna",
-      "family": "luna"
-    },
-    "carbon": {
-      "platform": "agy",
-      "model": "gemini-4-carbon-medium",
+      "model": "gemini-helium-medium",
       "effort": "medium",
-      "family": "carbon",
-      "optional": true
+      "family": "helium"
     }
   }
 }

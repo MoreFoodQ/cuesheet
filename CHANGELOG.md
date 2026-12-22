@@ -2,6 +2,26 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-23
+
+### Changed
+
+- The default relay order is now Claude Opus 5.6 medium → GPT-6.3-Astra high → Gemini Neon high. On the 2026-12-22 AA index they score 59, 58, and 57, all L1. The previous three (Opus 5.5 medium, Sol medium, Neon medium) now score 45, 48, and 51. Opus 5.6 needs Claude Code 2.1.356 or a nearby version; 2.1.352, the stable release on 2026-12-23, does not include it.
+- The baseline is now L1, so `hard` and `normal` tasks pick only L1 models unless the task sets `min_tier`.
+- The skill's task table follows the 2026-12-22 scores and costs: the hardest work stays with Opus 5.6, deep checks and second opinions go to Astra high, everyday work to Sol medium, and bulk work to Helium medium.
+
+### Added
+
+- `astra` and `helium` agents and runners, and a `sol-low` runner.
+
+### Removed
+
+- The `hydrogen`, `carbon`, and `luna` runners, and the `hydrogen` and `carbon` agents. Within the same quota, another model scores the same or higher at a similar or lower cost. The `luna` agent stays for quota checks.
+
+### Fixed
+
+- agy model ids without a version number, such as `gemini-helium-medium`, are recognized as a model family, and group labels drop the `Gemini` prefix when the name has no version.
+
 ## [0.11.0] - 2026-12-17
 
 ### Removed

@@ -9,6 +9,7 @@
       "label": "Claude Code（主控）",
       "provider": "claude",
       "models": [
+        "claude-opus-5-6",
         "claude-opus-5-5"
       ],
       "buckets": [
@@ -18,6 +19,20 @@
       "optional_buckets": [
         "seven_day_opus"
       ]
+    },
+    {
+      "id": "astra",
+      "label": "Astra（Codex）",
+      "provider": "codex",
+      "models": [
+        "gpt-6.3-astra",
+        "gpt-6.2-astra"
+      ],
+      "buckets": [
+        "codex.5h",
+        "codex.weekly"
+      ],
+      "note": "與 Codex 其他模型共用 codex 這組額度"
     },
     {
       "id": "sol",
@@ -60,38 +75,23 @@
         "gemini-5h",
         "gemini-weekly"
       ],
-      "note": "與 Hydrogen、Carbon 共用 Gemini 組額度"
+      "note": "與 Helium 等 Gemini 模型共用 Gemini 組額度"
     },
     {
-      "id": "hydrogen",
-      "label": "Gemini 4 Hydrogen（agy）",
+      "id": "helium",
+      "label": "Gemini Helium（agy）",
       "provider": "gemini",
       "models": [
-        "gemini-4-hydrogen-low",
-        "gemini-4-hydrogen-medium",
-        "gemini-4-hydrogen-high",
-        "gemini-4-hydrogen-xhigh"
+        "gemini-helium-low",
+        "gemini-helium-medium",
+        "gemini-helium-high",
+        "gemini-helium-xhigh"
       ],
       "buckets": [
         "gemini-5h",
         "gemini-weekly"
       ],
-      "note": "與 Neon、Carbon 共用 Gemini 組額度"
-    },
-    {
-      "id": "carbon",
-      "label": "Gemini 4 Carbon（agy）",
-      "provider": "gemini",
-      "models": [
-        "gemini-4-carbon-low",
-        "gemini-4-carbon-medium",
-        "gemini-4-carbon-high"
-      ],
-      "buckets": [
-        "gemini-5h",
-        "gemini-weekly"
-      ],
-      "note": "與 Neon、Hydrogen 共用 Gemini 組額度；同強度下各榜都不如 Neon、又比較貴，帳號沒有也不影響"
+      "note": "與 Neon 等 Gemini 模型共用 Gemini 組額度"
     },
     {
       "id": "agy-3p",

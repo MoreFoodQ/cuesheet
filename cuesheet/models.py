@@ -145,8 +145,8 @@ FAMILY_PATTERNS = {
     "claude": re.compile(r"^claude-(?P<family>[a-z]+)-(?P<major>\d+)(?:-(?P<minor>\d{1,2}))?(?:-\d{8})?$"),
     # gpt-6.1-sol、gpt-6-luna
     "codex": re.compile(r"^gpt-(?P<major>\d+)(?:\.(?P<minor>\d+))?-(?P<family>[a-z]+)$"),
-    # gemini-4-argon-medium、gemini-3.8-flash-high
-    "agy": re.compile(r"^gemini-(?P<major>\d+)(?:\.(?P<minor>\d+))?-(?P<family>[a-z]+)-(?P<effort>[a-z]+)$"),
+    # gemini-4-argon-medium、gemini-3.8-flash-high；gemini-helium-medium 沒有版本號
+    "agy": re.compile(r"^gemini-(?:(?P<major>\d+)(?:\.(?P<minor>\d+))?-)?(?P<family>[a-z]+)-(?P<effort>minimal|low|medium|high|xhigh|max)$"),
 }
 
 
@@ -154,7 +154,7 @@ def parse_family(platform: str, model_id: str) -> dict | None:
     m = FAMILY_PATTERNS.get(platform, re.compile("$^")).match(model_id or "")
     if not m:
         return None
-    return {"family": m.group("family"), "version": (int(m.group("major")), int(m.group("minor") or 0)),
+    return {"family": m.group("family"), "version": (int(m.group("major") or 0), int(m.group("minor") or 0)),
             "effort": m.groupdict().get("effort")}
 
 

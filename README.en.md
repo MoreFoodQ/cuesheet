@@ -20,7 +20,7 @@ CueSheet is a command-line tool that reports the remaining usage quota of three 
 | Codex CLI | 5-hour and weekly for the `codex` limit, and the number of free reset credits |
 | Antigravity `agy` | 5-hour and weekly for the Gemini group and for the Claude/GPT group |
 
-Each agent in `agents.json` maps to one or more of these windows. CueSheet reports the lowest remaining value among them and names the window that sets it. Neon, Hydrogen, and Carbon, for example, all follow the Gemini group's 5-hour and weekly windows, and the lower one counts.
+Each agent in `agents.json` maps to one or more of these windows. CueSheet reports the lowest remaining value among them and names the window that sets it. Neon and Helium, for example, both follow the Gemini group's 5-hour and weekly windows, and the lower one counts.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ Example output (the table is in Traditional Chinese):
   [正常]  Claude Code（主控）       61%   每週（全部模型）              11/11 04:00（4 天 6 小時後）
   [偏低]  Luna（Codex gpt-6-luna）  11%   codex 每週                    11/09 23:18（3 天 1 小時後）
   [正常]  Gemini 4 Neon（agy）      85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
-  [正常]  Gemini 4 Hydrogen（agy）  85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
+  [正常]  Gemini Helium（agy）      85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
   [用完]  agy 內的 Claude           0%    Claude／GPT 組 每週           11/09 22:43（3 天 1 小時後）
 ```
 
@@ -121,7 +121,7 @@ A task looks like this:
 "daily-notes": {
   "workdir": "C:\\path\\to\\project",
   "prompt": "Summarize the .md files in notes changed today into summaries/YYYY-MM-DD.md.",
-  "order": ["claude", "sol", "neon"],     // who goes first; omit to use the default
+  "order": ["claude", "astra", "neon-high"], // who goes first; omit to use the default
   "min_remaining_percent": 20,            // agents below this move to the back
   "timeout_minutes": 30,
   "handover_on": "quota",                 // quota: hand over only when quota runs out; any_failure: on any failure
@@ -154,7 +154,7 @@ Instead of an `order`, a task can give a difficulty, and `cue relay` picks agent
 | `normal` | Baseline tier or better | Most runs left, once every candidate has 5 or more clean samples; otherwise `default_order` |
 | `easy` | All | Weakest first, saving higher-tier quota for hard work |
 
-The baseline is the first agent in `default_order` (Opus 5.5 medium, L3, by default); set `"baseline": "sol"` on a task to use another agent. You can also set `"min_tier": "L2"` or `"max_tier": "L4"` directly. Candidates are all agents in `runners.json`. Agents without an AA score are left out unless `tiers.local.json` gives them a tier. Agents that are out of quota are still skipped.
+The baseline is the first agent in `default_order` (Opus 5.6 medium, L1, by default, so `hard` and `normal` pick only L1 models; add `"min_tier": "L3"` to allow cheaper ones); set `"baseline": "sol"` on a task to use another agent. You can also set `"min_tier": "L2"` or `"max_tier": "L4"` directly. Candidates are all agents in `runners.json`. Agents without an AA score are left out unless `tiers.local.json` gives them a tier. Agents that are out of quota are still skipped.
 
 `--dry-run` prints each candidate's tier, score, and sample count, and why others were left out; the run history keeps the same lines. Tasks without a difficulty work exactly as before.
 
@@ -162,27 +162,27 @@ The models the relay uses are listed in `runners.json` in the repository. The de
 
 | Order | Agent | Platform | Model | What it can do unattended |
 |---|---|---|---|---|
-| 1 | `claude` | Claude Code | `claude-opus-5-5` | Read and write files in the working folder; shell commands that need approval are denied |
-| 2 | `sol` | Codex CLI | `gpt-6.2-sol` | Run commands in a sandbox that can only write the working folder |
-| 3 | `neon` | Antigravity `agy` | `gemini-4-neon-medium` | Read and write files; shell commands are denied |
+| 1 | `claude` | Claude Code | `claude-opus-5-6` medium | Read and write files in the working folder; shell commands that need approval are denied |
+| 2 | `astra` | Codex CLI | `gpt-6.3-astra` high | Run commands in a sandbox that can only write the working folder |
+| 3 | `neon-high` | Antigravity `agy` | `gemini-4-neon-high` | Read and write files; shell commands are denied |
 
 The three draw on separate quotas, so when one runs out the other two can still take over.
 
-Since 2026-11-19 the third slot is Neon medium: AA 54.9 (L2) at $1.90 per task. It shares the Gemini group quota with Hydrogen and Carbon and has no quota of its own. Neon is new, and so far only AA scores it. Before that, on 2026-11-18, Argon medium (AA 47.6) was replaced by Hydrogen high: AA 50.8, Arena Agent 14.9% (Argon high: 10.0%), CursorBench 54.3% (Argon medium: 52.8%), at $1.87 per task, less than half of Argon medium ($4.31). Hydrogen draws only on the Gemini group quota. Use Hydrogen at high; at medium it scores 41.2.
+All three are L1 with similar scores on the Artificial Analysis (AA) index as of 2026-12-22: Opus 5.6 medium 59 ($1.62 per task), Astra high 58 ($2.39), and Neon high 57 ($4.39). Until 2026-12-23 the order was Opus 5.5 medium, Sol medium, and Neon medium, which now score 45, 48, and 51. Opus 5.6 leads AA (65 at max) but not CursorBench, where it scores 63.9% at max against 67.7% for GPT-6.3-Astra max.
 
-`runners.json` also defines these runners. None is in the default order; difficulty-based picking uses them, or you can add them to a task's `order`. Scores are from the Artificial Analysis (AA) index as of 2026-12-16:
+`runners.json` also defines these runners. None is in the default order; difficulty-based picking uses them, or you can add them to a task's `order`:
 
 | Runner | Model and effort | AA | Cost per task | Use |
 |---|---|---|---|---|
-| `neon-high` | agy `gemini-4-neon-high` | 60 | $3.74 | first for hard tasks |
-| `sol-xhigh` | Codex `gpt-6.2-sol` xhigh | 56 | $0.65 | hard tasks; shares the Codex quota with Sol |
-| `hydrogen` | agy `gemini-4-hydrogen-low` | 27 | $0.37 | easy tasks; the cheapest agy option |
-| `luna` | Codex `gpt-6-luna` | 18 | $0.05 | easy tasks; shares the Codex quota with Sol |
-| `carbon` | agy `gemini-4-carbon-medium` | 58 | $6.59 | optional; picked only if your account has it |
+| `sol-xhigh` | Codex `gpt-6.2-sol` xhigh | 52 | $0.73 | cheapest in L2 |
+| `neon` | agy `gemini-4-neon-medium` | 51 | $2.18 | L2; the agy choice when Codex is out |
+| `sol` | Codex `gpt-6.2-sol` medium | 48 | $0.47 | everyday work |
+| `helium` | agy `gemini-helium-medium` | 40 | $0.91 | bulk, rule-based work |
+| `sol-low` | Codex `gpt-6.2-sol` low | 36 | $0.22 | easy tasks |
 
-Hydrogen moved from high to low: at high (51, $1.87) and xhigh (54, $3.16) it scores below Neon medium (55, $1.90), so only low is worth having, for saving quota. At the same effort Carbon trails Neon on AA, Arena Agent, Epoch ECI, and CursorBench and costs more, so it ranks behind Neon high. agy 1.5.31 (December 2026) dropped Argon and Gemini 3.8 Flash, and those runners are gone.
+The `hydrogen`, `carbon`, and `luna` runners were removed in 0.12.0: within the same quota, another model scores the same or higher at a similar or lower cost. You can add them back under `runners` in your own `relay.json`.
 
-`carbon` is marked optional (`"optional": true`) because not every account has Gemini 4 Carbon. Without it, `cue models` shows `帳號沒有（選用）` (not in your account), with no warning or replacement suggestion, and difficulty-based picking leaves it out. With it, hard tasks try it after Neon high. Carbon draws on the Gemini group quota and has its own `carbon` agent in `agents.json`.
+Mark a model that not every account has as optional (`"optional": true`). Without it, `cue models` shows `帳號沒有（選用）` (not in your account), with no warning or replacement suggestion, and difficulty-based picking leaves it out.
 
 If a model no longer exists (renamed or retired), each CLI returns a specific error. `cue relay` recognizes these errors, records the attempt as "model missing", hands the task to the next agent, and asks you to run `cue models`.
 
@@ -193,7 +193,7 @@ Platforms add, rename, and retire models over time. CueSheet keeps what it reads
 | What | Where it comes from |
 |---|---|
 | Quota and reset times on all three platforms | Queried from each CLI on every run; quotas for new models appear automatically |
-| Which models share each Gemini group | Read live from the `agy` response, for example "Gemini 組（Neon、Carbon、Hydrogen）" |
+| Which models share each Gemini group | Read live from the `agy` response, for example "Gemini 組（Neon、Carbon、Helium、Hydrogen）" |
 | Models each platform offers now | Queried live by `cue models`: Claude Code `initialize`, Codex `model/list`, and `agy models` |
 | Which model and effort the relay uses | `runners.json`, set by you |
 | Which quota windows each agent follows | `agents.json`, set by you |
@@ -202,13 +202,12 @@ Platforms add, rename, and retire models over time. CueSheet keeps what it reads
 
 ```json
 {
-  "default_order": ["claude", "sol", "neon"],
+  "default_order": ["claude", "astra", "neon-high"],
   "runners": {
-    "claude": {"platform": "claude", "model": "claude-opus-5-5", "effort": "medium", "family": "opus"},
-    "sol": {"platform": "codex", "model": "gpt-6.2-sol", "effort": "medium", "family": "sol"},
-    "neon": {"platform": "agy", "model": "gemini-4-neon-medium", "effort": "medium", "family": "neon"},
-    "carbon": {"platform": "agy", "model": "gemini-4-carbon-medium", "effort": "medium", "family": "carbon",
-               "optional": true, "quota_agent": "hydrogen"}
+    "claude": {"platform": "claude", "model": "claude-opus-5-6", "effort": "medium", "family": "opus"},
+    "astra": {"platform": "codex", "model": "gpt-6.3-astra", "effort": "high", "family": "astra"},
+    "neon-high": {"platform": "agy", "model": "gemini-4-neon-high", "effort": "high", "family": "neon",
+                  "quota_agent": "neon"}
   }
 }
 ```
@@ -231,7 +230,7 @@ Platforms add, rename, and retire models over time. CueSheet keeps what it reads
 
 Each relay model gets one of four states: `正常` (ok), `可升級` (a newer version of the same family exists), `不存在` (missing; the newest version of the same family is shown), and `未知` (the platform's model list could not be read). For Codex models, the reasoning effort is checked against the efforts the model supports.
 
-`--update` only moves to a newer version of the same family, for example `gpt-6-sol` to `gpt-6.2-sol` or `claude-opus-4-8` to `claude-opus-5-5`. The family and version come from the model id (`claude-<family>-<version>`, `gpt-<version>-<family>`, `gemini-<version>-<family>-<effort>`), and the highest version wins. The changes are printed, and `runners.json` is in Git, so a wrong change can be reverted.
+`--update` only moves to a newer version of the same family, for example `gpt-6-sol` to `gpt-6.2-sol` or `claude-opus-5-5` to `claude-opus-5-6`. The family and version come from the model id (`claude-<family>-<version>`, `gpt-<version>-<family>`, `gemini-<version>-<family>-<effort>` with the version optional), and the highest version wins. The changes are printed, and `runners.json` is in Git, so a wrong change can be reverted.
 
 ### Alerts during normal quota checks
 
@@ -248,7 +247,7 @@ Add `--no-models` to skip the model lists. They are also skipped with `--agent` 
 
 1. Run `.\cue.ps1 models` and look for relay models marked `不存在` or `可升級`.
 2. For a newer version of the same family, run `.\cue.ps1 models --update`.
-3. To switch to a different family (for example Hydrogen to Carbon), edit `model` and `family` in `runners.json`, copying the model id from `cue models`.
+3. To switch to a different family (for example Helium to Neon), edit `model` and `family` in `runners.json`, copying the model id from `cue models`.
 4. If a new model has its own quota, add an agent to `agents.json` with the quota id from `providers` in `cue --json`. To make a relay runner follow that quota, add `"quota_agent": "<agent id>"` to its entry in `runners.json`.
 5. Run `.\cue.ps1 relay <task> --dry-run` to check the command.
 
@@ -365,7 +364,7 @@ Last tested with Claude Code 2.1.311, codex-cli 0.170.0, and agy 1.5.11 on 2026-
 
 ## Configuration
 
-`agents.json` maps agents to quota windows and sets the low and exhausted thresholds. The included agents are `claude`, `sol`, `luna`, `neon`, `hydrogen`, `carbon`, and `agy-3p`. Windows listed under `buckets` must exist in the provider's output; windows under `optional_buckets` count only when present.
+`agents.json` maps agents to quota windows and sets the low and exhausted thresholds. The included agents are `claude`, `astra`, `sol`, `luna`, `neon`, `helium`, and `agy-3p`. Windows listed under `buckets` must exist in the provider's output; windows under `optional_buckets` count only when present.
 
 `runners.json` sets the relay models and the default order; see "Changing models" above.
 

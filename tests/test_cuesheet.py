@@ -108,7 +108,7 @@ class AgentsTest(unittest.TestCase):
         self.assertEqual(a["luna"]["level"], "low")
         self.assertEqual(a["luna"]["limiting_bucket"], "codex.weekly")
         self.assertEqual(a["neon"]["limiting_bucket"], "gemini-weekly")
-        self.assertEqual(a["carbon"]["limiting_bucket"], "gemini-weekly")
+        self.assertEqual(a["helium"]["limiting_bucket"], "gemini-weekly")
         self.assertNotIn("argon", a)  # agy 1.5.31 起沒有 Argon、Flash
         self.assertNotIn("flash", a)
         self.assertEqual(a["agy-3p"]["level"], "exhausted")

@@ -20,7 +20,7 @@ CueSheet 是一個命令列工具，列出同一台電腦上三個 AI 程式代�
 | Codex CLI | `codex` 這組的 5 小時與每週，以及免費「額度全重置」點數的數量 |
 | Antigravity `agy` | Gemini 組、Claude／GPT 組各自的 5 小時與每週 |
 
-`agents.json` 把每個代理對應到一個或多個時間窗。CueSheet 取其中剩最少的值，並標出是哪個時間窗。例如 Neon、Hydrogen、Carbon 都看 Gemini 組的 5 小時與每週，取剩較少的那個。
+`agents.json` 把每個代理對應到一個或多個時間窗。CueSheet 取其中剩最少的值，並標出是哪個時間窗。例如 Neon、Helium 都看 Gemini 組的 5 小時與每週，取剩較少的那個。
 
 ## 需求
 
@@ -55,7 +55,7 @@ cd cuesheet
   [正常]  Claude Code（主控）       61%   每週（全部模型）              11/11 04:00（4 天 6 小時後）
   [偏低]  Luna（Codex gpt-6-luna）  11%   codex 每週                    11/09 23:18（3 天 1 小時後）
   [正常]  Gemini 4 Neon（agy）      85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
-  [正常]  Gemini 4 Hydrogen（agy）  85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
+  [正常]  Gemini Helium（agy）      85%   Gemini 組 每週                11/09 21:25（2 天 23 小時後）
   [用完]  agy 內的 Claude           0%    Claude／GPT 組 每週           11/09 22:43（3 天 1 小時後）
 ```
 
@@ -121,7 +121,7 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 "daily-notes": {
   "workdir": "C:\\path\\to\\project",
   "prompt": "讀 notes 裡今天修改過的 .md 檔，整理成摘要，寫到 summaries/YYYY-MM-DD.md。",
-  "order": ["claude", "sol", "neon"],     // 上場順序；不寫就用預設
+  "order": ["claude", "astra", "neon-high"], // 上場順序；不寫就用預設
   "min_remaining_percent": 20,            // 低於這個比例的代理排到後面
   "timeout_minutes": 30,
   "handover_on": "quota",                 // quota：只有額度用完才換人；any_failure：任何失敗都換人
@@ -154,7 +154,7 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 | `normal` | 等級不低於基準 | 每個候選都有 5 筆以上乾淨樣本時，估計還能跑最多次的先上；不夠時照 `default_order` |
 | `easy` | 全部 | 最弱的先上，把高階模型的額度留給難的工作 |
 
-基準是 `default_order` 的第一位（預設 Opus 5.5 medium，L3），可以用任務的 `"baseline": "sol"` 換成別的代理。也可以直接寫 `"min_tier": "L2"`、`"max_tier": "L4"` 限定範圍。候選是 `runners.json` 裡所有代理；AA 沒有分數的會被排除，除非在 `tiers.local.json` 人工指定等級。額度用完的代理照樣跳過。
+基準是 `default_order` 的第一位（預設 Opus 5.6 medium，L1，所以 `hard` 和 `normal` 只會挑 L1；想用便宜一點的模型，加 `"min_tier": "L3"`），可以用任務的 `"baseline": "sol"` 換成別的代理。也可以直接寫 `"min_tier": "L2"`、`"max_tier": "L4"` 限定範圍。候選是 `runners.json` 裡所有代理；AA 沒有分數的會被排除，除非在 `tiers.local.json` 人工指定等級。額度用完的代理照樣跳過。
 
 `--dry-run` 會印出每個候選的等級、分數、樣本數和沒被選上的原因，執行紀錄也會存下這段說明。沒寫難度的任務完全照舊，不會自動挑。
 
@@ -162,27 +162,27 @@ copy relay.example.json relay.json        # 第一次使用：複製範例再編
 
 | 順序 | 代理 | 平台 | 模型 | 無人模式下能做什麼 |
 |---|---|---|---|---|
-| 1 | `claude` | Claude Code | `claude-opus-5-5` | 讀寫工作資料夾裡的檔案；需要核准的 shell 指令會被拒絕 |
-| 2 | `sol` | Codex CLI | `gpt-6.2-sol` | 在沙盒裡執行指令，只能寫工作資料夾 |
-| 3 | `neon` | Antigravity `agy` | `gemini-4-neon-medium` | 讀寫檔案；shell 指令會被拒絕 |
+| 1 | `claude` | Claude Code | `claude-opus-5-6` medium | 讀寫工作資料夾裡的檔案；需要核准的 shell 指令會被拒絕 |
+| 2 | `astra` | Codex CLI | `gpt-6.3-astra` high | 在沙盒裡執行指令，只能寫工作資料夾 |
+| 3 | `neon-high` | Antigravity `agy` | `gemini-4-neon-high` | 讀寫檔案；shell 指令會被拒絕 |
 
 三家的額度互不相干，所以一家用完，另外兩家還能接手。
 
-第三棒 2026-11-19 起是 Neon medium：AA 54.9（L2），每題成本 $1.90，和 Hydrogen、Carbon 共用 Gemini 組額度，沒有自己的額度。Neon 剛推出，目前只有 AA 有分數。在這之前，2026-11-18 從 Argon medium（AA 47.6）換成 Hydrogen high：AA 50.8、Arena Agent 14.9%（Argon high 只有 10.0%）、CursorBench 54.3%（Argon medium 52.8%），每題成本 $1.87，不到 Argon medium（$4.31）的一半。Hydrogen 只扣 Gemini 組額度。Hydrogen 要用 high，medium 只有 41.2。
+三個都是 L1，Artificial Analysis（AA）2026-12-22 版的分數相近：Opus 5.6 medium 59（每題 $1.62）、Astra high 58（$2.39）、Neon high 57（$4.39）。2026-12-23 前的順序是 Opus 5.5 medium、Sol medium、Neon medium，現在分別是 45、48、51 分。Opus 5.6 在 AA 是第一（max 65），在 CursorBench 不是：max 63.9%，低於 GPT-6.3-Astra max 的 67.7%。
 
-`runners.json` 另外有這些選手，都不在預設順序裡，給依難度自動挑模型用，或在任務的 `order` 裡自己加。分數是 Artificial Analysis（AA）2026-12-16 版：
+`runners.json` 另外有這些選手，不在預設順序裡，給依難度自動挑模型用，或在任務的 `order` 裡自己加：
 
 | 選手 | 模型與強度 | AA | 每題成本 | 用途 |
 |---|---|---|---|---|
-| `neon-high` | agy `gemini-4-neon-high` | 60 | $3.74 | 難的任務最先上 |
-| `sol-xhigh` | Codex `gpt-6.2-sol` xhigh | 56 | $0.65 | 難的任務；和 Sol 共用 Codex 額度 |
-| `hydrogen` | agy `gemini-4-hydrogen-low` | 27 | $0.37 | 簡單任務，agy 裡最省 |
-| `luna` | Codex `gpt-6-luna` | 18 | $0.05 | 簡單任務；和 Sol 共用 Codex 額度 |
-| `carbon` | agy `gemini-4-carbon-medium` | 58 | $6.59 | 選用；帳號有才會挑 |
+| `sol-xhigh` | Codex `gpt-6.2-sol` xhigh | 52 | $0.73 | L2 裡最省 |
+| `neon` | agy `gemini-4-neon-medium` | 51 | $2.18 | L2；Codex 用完時的 agy 選擇 |
+| `sol` | Codex `gpt-6.2-sol` medium | 48 | $0.47 | 一般工作 |
+| `helium` | agy `gemini-helium-medium` | 40 | $0.91 | 大量、規則明確的工作 |
+| `sol-low` | Codex `gpt-6.2-sol` low | 36 | $0.22 | 簡單任務 |
 
-Hydrogen 從 high 改成 low：high（51、$1.87）和 xhigh（54、$3.16）都不如 Neon medium（55、$1.90），只有 low 在省額度上有用。Carbon 在同樣強度下，AA、Arena Agent、Epoch ECI、CursorBench 四個榜都輸 Neon，價格又比較高，所以排在 Neon high 後面。agy 1.5.31（2026-12）起拿掉了 Argon 和 Gemini 3.8 Flash，這兩個選手也已移除。
+`hydrogen`、`carbon`、`luna` 三個選手在 0.12.0 移除：同一份額度裡都有成本差不多或更低、分數相同或更高的模型。需要的話可以在自己的 `relay.json` 的 `runners` 加回來。
 
-`carbon` 標成選用（`"optional": true`），因為不是每個帳號都有 Gemini 4 Carbon。帳號沒有時，`cue models` 顯示「帳號沒有（選用）」，不會提醒也不會建議替換，依難度自動挑時也會排除。帳號有的話，難的任務排在 Neon high 之後。Carbon 扣的是 Gemini 組額度，`agents.json` 裡有它自己的 `carbon` 代理。
+不是每個帳號都有的模型可以標成選用（`"optional": true`）。帳號沒有時，`cue models` 顯示「帳號沒有（選用）」，不會提醒也不會建議替換，依難度自動挑時也會排除。
 
 接力時如果模型不存在（改名或下架），三家都會回特定的錯誤訊息。`cue relay` 認得這些訊息，會把這一棒記成「模型不存在」並換下一位，同時提醒你執行 `cue models`。
 
@@ -193,7 +193,7 @@ Hydrogen 從 high 改成 low：high（51、$1.87）和 xhigh（54、$3.16）都�
 | 內容 | 怎麼來的 |
 |---|---|
 | 三家的額度與重置時間 | 每次查詢時向 CLI 呼叫取得，新模型的獨立額度會自動出現 |
-| Gemini 各組包含哪些模型 | 從 `agy` 的回應即時讀出（例如「Gemini 組（Neon、Carbon、Hydrogen）」） |
+| Gemini 各組包含哪些模型 | 從 `agy` 的回應即時讀出（例如「Gemini 組（Neon、Carbon、Helium、Hydrogen）」） |
 | 三家目前提供的模型清單 | `cue models` 即時呼叫：Claude Code 的 `initialize`、Codex 的 `model/list`、`agy models` |
 | 接力用哪個模型、哪個推理強度 | `runners.json`，由你決定 |
 | 哪個代理看哪幾個額度 | `agents.json`，由你決定 |
@@ -202,13 +202,12 @@ Hydrogen 從 high 改成 low：high（51、$1.87）和 xhigh（54、$3.16）都�
 
 ```json
 {
-  "default_order": ["claude", "sol", "neon"],
+  "default_order": ["claude", "astra", "neon-high"],
   "runners": {
-    "claude": {"platform": "claude", "model": "claude-opus-5-5", "effort": "medium", "family": "opus"},
-    "sol": {"platform": "codex", "model": "gpt-6.2-sol", "effort": "medium", "family": "sol"},
-    "neon": {"platform": "agy", "model": "gemini-4-neon-medium", "effort": "medium", "family": "neon"},
-    "carbon": {"platform": "agy", "model": "gemini-4-carbon-medium", "effort": "medium", "family": "carbon",
-               "optional": true, "quota_agent": "hydrogen"}
+    "claude": {"platform": "claude", "model": "claude-opus-5-6", "effort": "medium", "family": "opus"},
+    "astra": {"platform": "codex", "model": "gpt-6.3-astra", "effort": "high", "family": "astra"},
+    "neon-high": {"platform": "agy", "model": "gemini-4-neon-high", "effort": "high", "family": "neon",
+                  "quota_agent": "neon"}
   }
 }
 ```
@@ -231,7 +230,7 @@ Hydrogen 從 high 改成 low：high（51、$1.87）和 xhigh（54、$3.16）都�
 
 每個接力模型會顯示四種狀態：`正常`、`可升級`（同系列有更新的版本）、`不存在`（平台上找不到，會列出同系列最新的版本）、`未知`（讀不到那家的模型清單）。Codex 的模型也會檢查推理強度是否支援。
 
-`--update` 只會換成同系列的新版本，例如 `gpt-6-sol` 換成 `gpt-6.2-sol`、`claude-opus-4-8` 換成 `claude-opus-5-5`。系列的判斷方式是從模型 id 拆出系列名和版本號（`claude-<系列>-<版本>`、`gpt-<版本>-<系列>`、`gemini-<版本>-<系列>-<強度>`），版本最大的就是最新版。改完會在畫面上列出改了哪些，`runners.json` 在 Git 裡，改錯可以還原。
+`--update` 只會換成同系列的新版本，例如 `gpt-6-sol` 換成 `gpt-6.2-sol`、`claude-opus-5-5` 換成 `claude-opus-5-6`。系列的判斷方式是從模型 id 拆出系列名和版本號（`claude-<系列>-<版本>`、`gpt-<版本>-<系列>`、`gemini-<版本>-<系列>-<強度>`，版本可省略），版本最大的就是最新版。改完會在畫面上列出改了哪些，`runners.json` 在 Git 裡，改錯可以還原。
 
 ### 平常查額度時的提醒
 
@@ -248,7 +247,7 @@ Hydrogen 從 high 改成 low：high（51、$1.87）和 xhigh（54、$3.16）都�
 
 1. 執行 `.\cue.ps1 models`，看哪個接力模型是 `不存在` 或 `可升級`。
 2. 同系列的新版本：執行 `.\cue.ps1 models --update`。
-3. 想換成別的系列（例如 Hydrogen 換成 Carbon）：直接編輯 `runners.json` 的 `model` 和 `family`，模型 id 照 `cue models` 列出來的抄。
+3. 想換成別的系列（例如 Helium 換成 Neon）：直接編輯 `runners.json` 的 `model` 和 `family`，模型 id 照 `cue models` 列出來的抄。
 4. 新模型有自己的額度時：在 `agents.json` 加一個代理，`buckets` 填 `cue --json` 裡 `providers` 列出的額度 id；如果要讓接力看這個額度，在 `runners.json` 那一筆加 `"quota_agent": "<代理 id>"`。
 5. 執行 `.\cue.ps1 relay <任務> --dry-run` 確認指令正確。
 
@@ -365,7 +364,7 @@ Codex app server 另有一個 `account/rateLimitResetCredit/consume` 方法，�
 
 ## 設定
 
-`agents.json` 設定代理和時間窗的對應，以及偏低、用完的門檻。內建的代理是 `claude`、`sol`、`luna`、`neon`、`hydrogen`、`carbon`、`agy-3p`。列在 `buckets` 的時間窗必須存在；列在 `optional_buckets` 的時間窗有出現才計算。
+`agents.json` 設定代理和時間窗的對應，以及偏低、用完的門檻。內建的代理是 `claude`、`astra`、`sol`、`luna`、`neon`、`helium`、`agy-3p`。列在 `buckets` 的時間窗必須存在；列在 `optional_buckets` 的時間窗有出現才計算。
 
 `runners.json` 設定接力用的模型與預設順序，格式見上方「換模型」一節。
 

@@ -86,6 +86,9 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(models.parse_family("codex", "gpt-6.1-sol")["family"], "sol")
         info = models.parse_family("agy", "gemini-3.8-flash-medium")
         self.assertEqual((info["family"], info["version"], info["effort"]), ("flash", (3, 8), "medium"))
+        info = models.parse_family("agy", "gemini-helium-medium")  # 沒有版本號
+        self.assertEqual((info["family"], info["version"], info["effort"]), ("helium", (0, 0), "medium"))
+        self.assertIsNone(models.parse_family("agy", "gemini-pro-orchestrator"))
         self.assertIsNone(models.parse_family("agy", "gemini-pro-orchestrator-g1-pro"))
 
 
@@ -161,6 +164,8 @@ class GeminiLabelTest(unittest.TestCase):
     def test_group_label_follows_description(self):
         desc = "Models within this group: Gemini 4 Hydrogen, Gemini 3.8 Flash"
         self.assertEqual(gemini.group_label("Gemini Models", desc), "Gemini 組（Hydrogen、Flash）")
+        self.assertEqual(gemini.group_label("Gemini Models", "Models within this group: Gemini Neon, Gemini Helium"),
+                         "Gemini 組（Neon、Helium）")  # agy 1.6 起名稱不帶版本號
         self.assertEqual(gemini.group_label("Gemini 4 Argon", "For paid Pro plans, ..."), "Argon 專屬")
         self.assertEqual(gemini.group_label("New Group", None), "New Group")
 
@@ -205,7 +210,7 @@ class RelayModelTest(unittest.TestCase):
     def test_repo_runners_file_is_valid(self):
         base = json.loads((ROOT / "runners.json").read_text(encoding="utf-8"))
         runners = relay.runners_from({}, base)
-        self.assertEqual(base["default_order"], ["claude", "sol", "neon"])
+        self.assertEqual(base["default_order"], ["claude", "astra", "neon-high"])
         for rid in base["default_order"]:
             self.assertIn(rid, runners)
             self.assertFalse(base["runners"][rid].get("optional"))  # 預設順序不能放選用代理

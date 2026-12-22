@@ -44,8 +44,8 @@ def group_models(description: str | None) -> list[str]:
 
 
 def short_model_name(name: str) -> str:
-    """Gemini 4 Hydrogen → Hydrogen；Claude Opus 5.5 → Opus 5.5；其他原樣。"""
-    return re.sub(r"^(Gemini \d+(?:\.\d+)? |Claude )", "", name)
+    """Gemini 4 Hydrogen、Gemini Hydrogen → Hydrogen；Claude Opus 5.5 → Opus 5.5；其他原樣。"""
+    return re.sub(r"^(Gemini (?:\d+(?:\.\d+)? )?|Claude )", "", name)
 
 
 def group_label(name: str, description: str | None) -> str:

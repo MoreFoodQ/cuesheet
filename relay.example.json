@@ -1,5 +1,5 @@
 {
-  "default_order": ["claude", "sol", "neon"],
+  "default_order": ["claude", "astra", "neon-high"],
   "tasks": {
     "daily-notes": {
       "description": "整理今天新增的筆記，寫成摘要",
@@ -17,7 +17,7 @@
       "success_file": "reports/stale-files.md"
     },
     "weekly-research": {
-      "description": "難的研究任務：依等級自動挑，只派 Opus 5.5 medium 同級或更強的模型",
+      "description": "難的研究任務：依等級自動挑，只派 Opus 5.6 medium 同級或更強的模型",
       "workdir": "C:\\path\\to\\your\\project",
       "prompt_file": "prompts/research.md",
       "difficulty": "hard",
